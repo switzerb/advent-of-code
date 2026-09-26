@@ -406,3 +406,8 @@ relatives) — which finds that same edge/vertex without ever enumerating the wh
 - **LU decomposition** — a closely related technique that factors a matrix into lower- and
   upper-triangular pieces during elimination, useful when you need to solve the *same*
   system against many different right-hand sides efficiently.
+- **Linear programming / the simplex method** — for when a system's free variables are too
+  numerous to brute-force. Gaussian elimination finds *a* solution to the equations; the
+  simplex method (and other LP algorithms) is built specifically to walk from vertex to
+  vertex of the feasible region and find the one that minimizes (or maximizes) a linear
+  objective, without ever enumerating every point in between.
