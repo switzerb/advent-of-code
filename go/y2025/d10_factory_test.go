@@ -100,3 +100,13 @@ func TestPartOne(t *testing.T) {
 		}
 	})
 }
+
+func TestPartTwo(t *testing.T) {
+	t.Run("example", func(t *testing.T) {
+		got := partTwo(example)
+		want := 33
+		if got != want {
+			t.Errorf("partTwo(example) = %d, want %d", got, want)
+		}
+	})
+}

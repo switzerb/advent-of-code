@@ -161,6 +161,15 @@ func partOne(input string) int {
 	return total
 }
 
+func partTwo(input string) int {
+	total := 0
+	for _, m := range parse(input) {
+		total += minJoltagePresses(m)
+	}
+	return total
+}
+
 func main() {
 	fmt.Println(partOne(puzzleInput))
+	fmt.Println(partTwo(puzzleInput))
 }
