@@ -3,6 +3,7 @@ package main
 import (
 	_ "embed"
 	"fmt"
+	"math/big"
 	"regexp"
 	"strconv"
 	"strings"
@@ -151,6 +152,89 @@ func minButtonPresses(m Machine) int {
 	}
 
 	panic("target unreachable")
+}
+
+// buildJoltageSystem turns a Machine's buttons and target joltage into the
+// augmented matrix for "how many times must each button be pressed":
+// one row per joltage position, one column per button, plus the rhs column.
+func buildJoltageSystem(m Machine) Matrix {
+	rows := len(m.joltage)
+	cols := len(m.buttons) + 1
+
+	matrix := make(Matrix, rows)
+	for r := range matrix {
+		matrix[r] = make([]*big.Rat, cols)
+		for c := range matrix[r] {
+			matrix[r][c] = rat(0)
+		}
+		matrix[r][cols-1] = rat(int64(m.joltage[r]))
+	}
+
+	for buttonIndex, button := range m.buttons {
+		for _, position := range button {
+			matrix[position][buttonIndex] = rat(1)
+		}
+	}
+
+	return matrix
+}
+
+// freeVariableBound returns the largest value a free variable (a button
+// index) could possibly take: pressing it more than the smallest target
+// joltage among the positions it touches would overshoot that position
+// before any other button even contributes.
+func freeVariableBound(m Machine, buttonIndex int) int {
+	bound := -1
+	for _, position := range m.buttons[buttonIndex] {
+		if bound == -1 || m.joltage[position] < bound {
+			bound = m.joltage[position]
+		}
+	}
+	if bound == -1 {
+		return 0
+	}
+	return bound
+}
+
+// minJoltagePresses finds the minimum total button presses needed to reach
+// the machine's target joltage. It solves the linear system exactly, then
+// searches only over the handful of free variables the equations leave
+// undetermined -- not the whole space of possible press counts.
+func minJoltagePresses(m Machine) int {
+	matrix := buildJoltageSystem(m)
+	pivotCols := matrix.toRREF()
+	freeCols := matrix.freeColumns(pivotCols)
+	rows := matrix.preparePivotRows(pivotCols, freeCols)
+
+	bounds := make([]int, len(freeCols))
+	for i, fc := range freeCols {
+		bounds[i] = freeVariableBound(m, fc)
+	}
+
+	best := -1
+	assignment := make([]int, len(freeCols))
+
+	var search func(i int)
+	search = func(i int) {
+		if i == len(freeCols) {
+			total, ok := rows.evaluate(assignment)
+			if ok && (best == -1 || total < best) {
+				best = total
+			}
+			return
+		}
+
+		for v := 0; v <= bounds[i]; v++ {
+			assignment[i] = v
+			search(i + 1)
+		}
+	}
+	search(0)
+
+	if best == -1 {
+		panic("target unreachable")
+	}
+	return best
 }
 
 func partOne(input string) int {

@@ -110,3 +110,38 @@ func TestPartTwo(t *testing.T) {
 		}
 	})
 }
+
+func TestBuildJoltageSystem(t *testing.T) {
+	machine := Machine{
+		target: ".##.",
+		buttons: []Button{
+			{3}, {1, 3}, {2}, {2, 3}, {0, 2}, {0, 1},
+		},
+		joltage: []int{3, 5, 4, 7},
+	}
+
+	got := buildJoltageSystem(machine)
+
+	want := Matrix{
+		{rat(0), rat(0), rat(0), rat(0), rat(1), rat(1), rat(3)},
+		{rat(0), rat(1), rat(0), rat(0), rat(0), rat(1), rat(5)},
+		{rat(0), rat(0), rat(1), rat(1), rat(1), rat(0), rat(4)},
+		{rat(1), rat(1), rat(0), rat(1), rat(0), rat(0), rat(7)},
+	}
+
+	if !matricesEqual(got, want) {
+		t.Errorf("buildJoltageSystem() = %v, want %v", got, want)
+	}
+}
+
+func TestMinJoltagePresses(t *testing.T) {
+	machines := parse(example)
+
+	want := []int{10, 12, 11}
+	for i, m := range machines {
+		got := minJoltagePresses(m)
+		if got != want[i] {
+			t.Errorf("minJoltagePresses(machines[%d]) = %d, want %d", i, got, want[i])
+		}
+	}
+}

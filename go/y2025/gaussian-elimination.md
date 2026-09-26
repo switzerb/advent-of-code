@@ -411,3 +411,25 @@ relatives) — which finds that same edge/vertex without ever enumerating the wh
   simplex method (and other LP algorithms) is built specifically to walk from vertex to
   vertex of the feasible region and find the one that minimizes (or maximizes) a linear
   objective, without ever enumerating every point in between.
+
+## Is there a library for this?
+
+For general numerical linear algebra, yes: **`gonum.org/v1/gonum/mat`** is Go's closest
+equivalent to Python's numpy — matrix types, LU/QR/SVD decompositions, `mat.Solve` for
+linear systems, all the standard stuff. Gonum also has a `graph` subpackage (BFS, Dijkstra,
+A*, etc.) that's the direct equivalent of the BFS written by hand for part one.
+
+The reason it wasn't reached for here: **gonum's matrices are `float64`-based**, built for
+scientific computing where small rounding error is an acceptable cost. This puzzle needed
+*exact* integer press-counts — a floating-point `1/3` that's actually
+`0.3333333333...` could round the wrong way and silently produce a press-count off by one,
+which for a puzzle answer is just wrong, not "close enough." That's the whole reason for
+reaching into `math/big.Rat` instead of a library: exact rational arithmetic is a much more
+"roll it yourself" corner of Go than it would be in, say, Python with `sympy`. There isn't
+a comparably standard, widely-adopted Go library for that specific niche.
+
+So the general rule of thumb: if the problem tolerates approximation (physics simulation,
+statistics, most "real" numerical work), reach for `gonum` the same way you'd reach for a
+graph library instead of hand-writing Dijkstra. For a problem that needs exactness — like
+this one — hand-writing the elimination over `math/big.Rat` wasn't a missed shortcut, it
+was the correct call.

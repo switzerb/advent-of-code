@@ -22,40 +22,17 @@ func matricesEqual(a, b Matrix) bool {
 	return true
 }
 
-func TestBuildJoltageSystem(t *testing.T) {
-	machine := Machine{
-		target: ".##.",
-		buttons: []Button{
-			{3}, {1, 3}, {2}, {2, 3}, {0, 2}, {0, 1},
-		},
-		joltage: []int{3, 5, 4, 7},
-	}
-
-	got := buildJoltageSystem(machine)
-
-	want := Matrix{
+func TestToRREF(t *testing.T) {
+	// the augmented system for machine 1 from the puzzle:
+	// x4+x5=3, x1+x5=5, x2+x3+x4=4, x0+x1+x3=7
+	m := Matrix{
 		{rat(0), rat(0), rat(0), rat(0), rat(1), rat(1), rat(3)},
 		{rat(0), rat(1), rat(0), rat(0), rat(0), rat(1), rat(5)},
 		{rat(0), rat(0), rat(1), rat(1), rat(1), rat(0), rat(4)},
 		{rat(1), rat(1), rat(0), rat(1), rat(0), rat(0), rat(7)},
 	}
 
-	if !matricesEqual(got, want) {
-		t.Errorf("buildJoltageSystem() = %v, want %v", got, want)
-	}
-}
-
-func TestToRREF(t *testing.T) {
-	machine := Machine{
-		target: ".##.",
-		buttons: []Button{
-			{3}, {1, 3}, {2}, {2, 3}, {0, 2}, {0, 1},
-		},
-		joltage: []int{3, 5, 4, 7},
-	}
-
-	m := buildJoltageSystem(machine)
-	pivotCols := toRREF(m)
+	pivotCols := m.toRREF()
 
 	wantPivots := []int{0, 1, 2, 4}
 	if !reflect.DeepEqual(pivotCols, wantPivots) {
@@ -71,17 +48,5 @@ func TestToRREF(t *testing.T) {
 
 	if !matricesEqual(m, want) {
 		t.Errorf("toRREF() matrix = %v, want %v", m, want)
-	}
-}
-
-func TestMinJoltagePresses(t *testing.T) {
-	machines := parse(example)
-
-	want := []int{10, 12, 11}
-	for i, m := range machines {
-		got := minJoltagePresses(m)
-		if got != want[i] {
-			t.Errorf("minJoltagePresses(machines[%d]) = %d, want %d", i, got, want[i])
-		}
 	}
 }

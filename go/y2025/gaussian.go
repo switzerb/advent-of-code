@@ -10,35 +10,10 @@ func rat(n int64) *big.Rat {
 	return big.NewRat(n, 1)
 }
 
-// buildJoltageSystem turns a Machine's buttons and target joltage into the
-// augmented matrix for "how many times must each button be pressed":
-// one row per joltage position, one column per button, plus the rhs column.
-func buildJoltageSystem(m Machine) Matrix {
-	rows := len(m.joltage)
-	cols := len(m.buttons) + 1
-
-	matrix := make(Matrix, rows)
-	for r := range matrix {
-		matrix[r] = make([]*big.Rat, cols)
-		for c := range matrix[r] {
-			matrix[r][c] = rat(0)
-		}
-		matrix[r][cols-1] = rat(int64(m.joltage[r]))
-	}
-
-	for buttonIndex, button := range m.buttons {
-		for _, position := range button {
-			matrix[position][buttonIndex] = rat(1)
-		}
-	}
-
-	return matrix
-}
-
 // toRREF reduces m to Reduced Row Echelon Form in place.
 // It returns, in row order, which column ended up as that row's pivot.
 // A column that never becomes a pivot is a free variable.
-func toRREF(m Matrix) (pivotCols []int) {
+func (m Matrix) toRREF() (pivotCols []int) {
 	rows := len(m)
 	if rows == 0 {
 		return nil
@@ -89,36 +64,21 @@ func toRREF(m Matrix) (pivotCols []int) {
 // freeColumns returns every column index (excluding the rhs column) that
 // never became a pivot -- the free variables left undetermined by the
 // equations alone.
-func freeColumns(numButtons int, pivotCols []int) []int {
-	isPivot := make([]bool, numButtons)
+func (m Matrix) freeColumns(pivotCols []int) []int {
+	numColumns := len(m[0]) - 1 // exclude the rhs column
+
+	isPivot := make([]bool, numColumns)
 	for _, c := range pivotCols {
 		isPivot[c] = true
 	}
 
 	var free []int
-	for c := 0; c < numButtons; c++ {
+	for c := 0; c < numColumns; c++ {
 		if !isPivot[c] {
 			free = append(free, c)
 		}
 	}
 	return free
-}
-
-// freeVariableBound returns the largest value a free variable (a button
-// index) could possibly take: pressing it more than the smallest target
-// joltage among the positions it touches would overshoot that position
-// before any other button even contributes.
-func freeVariableBound(m Machine, buttonIndex int) int {
-	bound := -1
-	for _, position := range m.buttons[buttonIndex] {
-		if bound == -1 || m.joltage[position] < bound {
-			bound = m.joltage[position]
-		}
-	}
-	if bound == -1 {
-		return 0
-	}
-	return bound
 }
 
 func gcd(a, b int64) int64 {
@@ -155,12 +115,15 @@ type pivotRow struct {
 	coeffScaled []int64 // aligned with freeCols
 }
 
-func preparePivotRows(matrix Matrix, pivotCols []int, freeCols []int) []pivotRow {
-	rhsCol := len(matrix[0]) - 1
-	rows := make([]pivotRow, len(pivotCols))
+// pivotRows is a rescaled RREF, ready for cheap repeated evaluation.
+type pivotRows []pivotRow
+
+func (m Matrix) preparePivotRows(pivotCols []int, freeCols []int) pivotRows {
+	rhsCol := len(m[0]) - 1
+	rows := make(pivotRows, len(pivotCols))
 
 	for i, pc := range pivotCols {
-		row := matrix[i]
+		row := m[i]
 
 		denom := int64(1)
 		denom = lcm(denom, row[rhsCol].Denom().Int64())
@@ -188,7 +151,7 @@ func preparePivotRows(matrix Matrix, pivotCols []int, freeCols []int) []pivotRow
 // rescaled pivot rows and reports the resulting total presses. ok is false
 // if any pivot variable comes out negative or non-integer, meaning this
 // assignment isn't a valid solution.
-func evaluate(rows []pivotRow, assignment []int) (total int, ok bool) {
+func (rows pivotRows) evaluate(assignment []int) (total int, ok bool) {
 	for _, row := range rows {
 		scaled := row.rhsScaled
 		for j, coeff := range row.coeffScaled {
@@ -212,45 +175,4 @@ func evaluate(rows []pivotRow, assignment []int) (total int, ok bool) {
 	}
 
 	return total, true
-}
-
-// minJoltagePresses finds the minimum total button presses needed to reach
-// the machine's target joltage. It solves the linear system exactly, then
-// searches only over the handful of free variables the equations leave
-// undetermined -- not the whole space of possible press counts.
-func minJoltagePresses(m Machine) int {
-	matrix := buildJoltageSystem(m)
-	pivotCols := toRREF(matrix)
-	freeCols := freeColumns(len(m.buttons), pivotCols)
-	rows := preparePivotRows(matrix, pivotCols, freeCols)
-
-	bounds := make([]int, len(freeCols))
-	for i, fc := range freeCols {
-		bounds[i] = freeVariableBound(m, fc)
-	}
-
-	best := -1
-	assignment := make([]int, len(freeCols))
-
-	var search func(i int)
-	search = func(i int) {
-		if i == len(freeCols) {
-			total, ok := evaluate(rows, assignment)
-			if ok && (best == -1 || total < best) {
-				best = total
-			}
-			return
-		}
-
-		for v := 0; v <= bounds[i]; v++ {
-			assignment[i] = v
-			search(i + 1)
-		}
-	}
-	search(0)
-
-	if best == -1 {
-		panic("target unreachable")
-	}
-	return best
 }
