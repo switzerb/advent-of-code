@@ -3,10 +3,13 @@
 *.iml
 .vscode
 
+
 node_modules
 target
 
 ### Java / Kotlin ###
+.gradle/
+
 # Compiled class file
 *.class
 
@@ -21,6 +24,7 @@ target
 
 # Package Files #
 *.jar
+!/kotlin/gradle/wrapper/gradle-wrapper.jar
 *.war
 *.nar
 *.ear
