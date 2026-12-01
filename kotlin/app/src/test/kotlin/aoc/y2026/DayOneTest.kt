@@ -32,7 +32,13 @@ class DayOneTest {
     val solver = DayOne(input)
 
     @Test
-    fun test() {
+    fun test_p1() {
         assertEquals(186276, solver.partOne())
     }
+
+    @Test
+    fun test_p2() {
+        assertEquals(193050, solver.partTwo())
+    }
+
 }
