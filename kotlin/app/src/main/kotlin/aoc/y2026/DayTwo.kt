@@ -7,6 +7,7 @@ import aoc.lib.Resources.fileAsString
 class DayTwo(private val input: String) {
 
     val colors = "roygbv".toCharArray()
+    val ordered = "rvbgyo"
     val start = 'r'
 
     fun stepsTo(from: Char, to: Char): Int {
@@ -16,18 +17,21 @@ class DayTwo(private val input: String) {
         return if (steps == 0) colors.size else steps
     }
 
-    fun partOne(): Int {
-        val waypoints = (start + input).zipWithNext()
-        return waypoints.map { stepsTo(it.first, it.second) }.sum()
+    fun totalSteps(path: String): Int {
+        return (start + path)
+            .zipWithNext()
+            .map { stepsTo(it.first, it.second) }
+            .sum()
     }
+
+    fun partOne(): Int = totalSteps(input)
 
     fun partTwo(): Int {
         val sorted = input
             .toCharArray()
-            .sortedWith(compareBy { "rvbgyo".indexOf(it) })
+            .sortedWith(compareBy { ordered.indexOf(it) })
             .joinToString("")
-        val waypoints = start + sorted
-        return waypoints.zipWithNext().map { stepsTo(it.first, it.second) }.sum()
+        return totalSteps(sorted)
     }
 
 }
