@@ -21,12 +21,20 @@ class DayTwo(private val input: String) {
         return waypoints.map { stepsTo(it.first, it.second) }.sum()
     }
 
-    fun partTwo(): Int = 0
+    fun partTwo(): Int {
+        val sorted = input
+            .toCharArray()
+            .sortedWith(compareBy { "rvbgyo".indexOf(it) })
+            .joinToString("")
+        val waypoints = start + sorted
+        return waypoints.zipWithNext().map { stepsTo(it.first, it.second) }.sum()
+    }
 
 }
 
 fun main() {
     val input = fileAsString("2026/day02_2026.txt")
     val solver = DayTwo(input)
-    println(solver.partOne());
+    println(solver.partOne()); // 3865
+    println(solver.partTwo()); // 6271
 }
