@@ -98,6 +98,20 @@ class DayThreeTest {
     }
 
     @Test
+    fun square_with_half_integer_midpoint() {
+        val solver = DayThree("##\n##")
+        assertEquals(1, solver.partOne())
+        assertEquals(1, solver.partTwo())
+    }
+
+    @Test
+    fun fractional_corners_are_not_rounded_to_trees() {
+        val solver = DayThree("##\n#.")
+        assertEquals(0, solver.partOne())
+        assertEquals(0, solver.partTwo())
+    }
+
+    @Test
     fun test_p2() {
         assertEquals(1, DayThree(ex6).partTwo())
         assertEquals(1, DayThree(ex7).partTwo())
