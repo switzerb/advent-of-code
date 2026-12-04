@@ -4,14 +4,16 @@ import aoc.lib.Resources.fileAsString
 
 // https://adventofcode.com/2026/day/3
 
+typealias Position = Pair<Int, Int>
+
 class DayThree(private val input: String) {
 
     private val trees = treeSet()
     private val maxX = trees.maxOfOrNull { it.first } ?: -1
     private val maxY = trees.maxOfOrNull { it.second } ?: -1
 
-    fun treeSet(): Set<Pair<Int, Int>> {
-        val trees = hashSetOf<Pair<Int, Int>>()
+    fun treeSet(): Set<Position> {
+        val trees = hashSetOf<Position>()
         input.lineSequence().forEachIndexed { y, row ->
             row.forEachIndexed { x, cell ->
                 if (cell == '#') {
@@ -22,16 +24,16 @@ class DayThree(private val input: String) {
         return trees
     }
 
-    fun scanDiagonal(
-        upperLeft: Pair<Int, Int>
+    fun scan(
+        startingTree: Position
     ): Int {
-        var x = upperLeft.first + 1
-        var y = upperLeft.second + 1
+        var x = startingTree.first + 1
+        var y = startingTree.second + 1
         var squares = 0
 
         while (x <= maxX && y <= maxY) {
             val lowerRight = x to y
-            if (lowerRight in trees && isSquare(upperLeft, lowerRight)) {
+            if (lowerRight in trees && isSquare(startingTree, lowerRight)) {
                 squares++
             }
             x++
@@ -42,15 +44,15 @@ class DayThree(private val input: String) {
     }
 
     fun isSquare(
-        upperLeft: Pair<Int, Int>,
-        lowerRight: Pair<Int, Int>
+        upperLeft: Position,
+        lowerRight: Position
     ): Boolean = (upperLeft.first to lowerRight.second) in trees &&
         (lowerRight.first to upperLeft.second) in trees
 
     fun partOne(): Int {
         var squares = 0
         for (tree in trees) {
-            squares += scanDiagonal(tree)
+            squares += scan(tree)
         }
         return squares
     }
