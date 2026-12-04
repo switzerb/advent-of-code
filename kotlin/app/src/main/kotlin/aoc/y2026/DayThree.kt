@@ -4,18 +4,18 @@ import aoc.lib.Resources.fileAsString
 
 // https://adventofcode.com/2026/day/3
 
-typealias Position = Pair<Int, Int>
+data class Position(val x: Int, val y: Int)
 
 class DayThree(private val input: String) {
 
     private val trees = treeSet()
 
-    fun treeSet(): Set<Position> {
+    private fun treeSet(): Set<Position> {
         val trees = hashSetOf<Position>()
         input.lineSequence().forEachIndexed { y, row ->
             row.forEachIndexed { x, cell ->
                 if (cell == '#') {
-                    trees.add(x to y)
+                    trees.add(Position(x, y))
                 }
             }
         }
@@ -30,9 +30,9 @@ class DayThree(private val input: String) {
 
         for (oppositeTree in trees) {
             // Consider each pair once, ordered by row and then column.
-            if (oppositeTree.second < startingTree.second ||
-                (oppositeTree.second == startingTree.second &&
-                    oppositeTree.first <= startingTree.first)
+            if (oppositeTree.y < startingTree.y ||
+                (oppositeTree.y == startingTree.y &&
+                    oppositeTree.x <= startingTree.x)
             ) {
                 continue
             }
@@ -49,8 +49,8 @@ class DayThree(private val input: String) {
         startingTree: Position,
         oppositeTree: Position
     ): Boolean {
-        val dx = oppositeTree.first - startingTree.first
-        val dy = oppositeTree.second - startingTree.second
+        val dx = oppositeTree.x - startingTree.x
+        val dy = oppositeTree.y - startingTree.y
         return kotlin.math.abs(dx) == kotlin.math.abs(dy) &&
             isSquare(startingTree, oppositeTree)
     }
@@ -61,10 +61,10 @@ class DayThree(private val input: String) {
     ): Boolean {
         if (startingTree == oppositeTree) return false
 
-        val midX = (startingTree.first + oppositeTree.first) / 2.0
-        val midY = (startingTree.second + oppositeTree.second) / 2.0
-        val halfDx = (oppositeTree.first - startingTree.first) / 2.0
-        val halfDy = (oppositeTree.second - startingTree.second) / 2.0
+        val midX = (startingTree.x + oppositeTree.x) / 2.0
+        val midY = (startingTree.y + oppositeTree.y) / 2.0
+        val halfDx = (oppositeTree.x - startingTree.x) / 2.0
+        val halfDy = (oppositeTree.y - startingTree.y) / 2.0
 
         // Rotate the half-diagonal 90 degrees about the midpoint.
         val cornerX = midX - halfDy
@@ -79,17 +79,13 @@ class DayThree(private val input: String) {
             return false
         }
 
-        return (cornerX.toInt() to cornerY.toInt()) in trees &&
-            (otherX.toInt() to otherY.toInt()) in trees
+        return Position(cornerX.toInt(), cornerY.toInt()) in trees &&
+            Position(otherX.toInt(), otherY.toInt()) in trees
     }
 
     private fun countSquares(squareCheck: (Position, Position) -> Boolean): Int {
-        var squares = 0
-        for (tree in trees) {
-            squares += scan(tree, squareCheck)
-        }
         // Each square is found once for each of its two diagonals.
-        return squares / 2
+        return trees.sumOf { scan(it, squareCheck) } / 2
     }
 
     fun partOne(): Int = countSquares(::isGridAlignedSquare)
