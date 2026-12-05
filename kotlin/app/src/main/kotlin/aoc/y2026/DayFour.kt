@@ -21,16 +21,17 @@ class DayFour(private val input: String) {
         }
     }
 
-    val barcodes = input.lineSequence().toList().map { it.trim() }
+    fun partOne(): Int = input
+        .lineSequence()
+        .toList()
+        .sumOf { barcode -> shortest(barcode) }
 
-    fun partOne(): Int = barcodes.sumOf { barcode -> shortest(barcode) }
-
-    fun partTwo(): Int = TODO("Part two")
+    fun partTwo(): Int = shortest(input.replace("\n",""))
 }
 
 fun main() {
     val input = fileAsString("2026/day04_2026.txt")
     val solver = DayFour(input)
-    println("part one: ${solver.partOne()}")
-//    println("part two: ${solver.partTwo()}")
+    println("part one: ${solver.partOne()}") // part one: 8066
+    println("part two: ${solver.partTwo()}") // part two: 1959
 }

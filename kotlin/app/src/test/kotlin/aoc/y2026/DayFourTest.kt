@@ -15,6 +15,23 @@ class DayFourTest {
         ???
     """.trimIndent()
 
+    val ex2 = """
+        rro??
+        ?g
+        ?g???
+        ??r?????
+        ??g?
+        ??
+        yy?v?o
+        ???v
+        b?g??
+        ?y??v?or
+        ????r?o
+        ??
+        ?????
+        ?r??v?r
+    """.trimIndent()
+
     val solver = DayFour(ex1)
 
     @Test
@@ -33,8 +50,7 @@ class DayFourTest {
     }
 
     @Test
-    @Disabled("Add example input and expected result")
     fun test_p3() {
-        assertEquals(0, DayFour(ex1).partTwo())
+        assertEquals(16, DayFour(ex2).partTwo())
     }
 }
