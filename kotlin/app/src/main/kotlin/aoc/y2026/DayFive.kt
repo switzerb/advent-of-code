@@ -1,10 +1,11 @@
 package aoc.y2026
 
-import aoc.lib.Resources.fileAsString
-
 // https://adventofcode.com/2026/day/5
 
-const val INITIAL = 0;
+const val INITIAL = 0
+
+private const val MAX_DISPLAY = 9999
+private const val MAX_PRESSES = 3
 
 const val BUTTONS = "[5] [*7] [*6] [1->9] [oct] [bksp] [9] [/2] [0->8]"
 
@@ -33,13 +34,13 @@ sealed class Button {
     }
 
     object Remove : Button() {
-        override fun apply(current: Int): Int = if (current < 10) 0 else current / 10
+        override fun apply(current: Int): Int = current / 10
     }
 }
 
-class DayFive(private val input: String) {
+class DayFive(input: String) {
 
-    fun parseButton(token: String): Button {
+    private fun parseButton(token: String): Button {
         val text = token.removeSurrounding("[", "]")
 
         return when {
@@ -55,11 +56,11 @@ class DayFive(private val input: String) {
         }
     }
 
-    fun buttonSequences(buttons: List<Button>, maxPresses: Int): List<List<Button>> {
+    private fun buttonSequences(buttons: List<Button>): List<List<Button>> {
         val result = mutableListOf<List<Button>>(emptyList())
         var sequences = listOf<List<Button>>(emptyList())
 
-        repeat(maxPresses) {
+        repeat(MAX_PRESSES) {
             sequences = sequences.flatMap { sequence ->
                 buttons.map { button -> sequence + button }
             }
@@ -69,25 +70,21 @@ class DayFive(private val input: String) {
         return result
     }
 
-    fun pressButtons(buttons: List<Button>): Int {
+    private fun pressButtons(buttons: List<Button>): Int {
         return buttons.fold(INITIAL) { acc, button ->
             button.apply(acc)
         }
     }
 
-    val buttons = input
+    private val buttons = input
         .trim()
-        .split(" ")
+        .split(Regex("\\s+"))
         .map { parseButton(it) }
 
-    fun partOne(): Int {
-        var distinct = mutableSetOf<Int>()
-        val sequences = buttonSequences(buttons, 3)
-        sequences.map { sequence ->
-            distinct.add(pressButtons(sequence))
-        }
-        return distinct.sum()
-    }
+    fun partOne(): Int = buttonSequences(buttons)
+        .map { pressButtons(it) }
+        .toSet()
+        .sum()
 
     fun partTwo(): Int {
         val discovered = mutableSetOf(INITIAL)
@@ -98,7 +95,7 @@ class DayFive(private val input: String) {
             val current = queue.removeFirst()
             for (button in buttons) {
                 val result = button.apply(current)
-                if (result <= 9999 && discovered.add(result)) {
+                if (result <= MAX_DISPLAY && discovered.add(result)) {
                     queue.addLast(result)
                 }
             }
@@ -110,6 +107,6 @@ class DayFive(private val input: String) {
 
 fun main() {
     val solver = DayFive(BUTTONS)
-    println("part one: ${solver.partOne()}")
-    println("part two: ${solver.partTwo()}")
+    println("part one: ${solver.partOne()}") // part one: 26904
+    println("part two: ${solver.partTwo()}") // part two: 43594368
 }
