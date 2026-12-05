@@ -90,8 +90,21 @@ class DayFive(private val input: String) {
     }
 
     fun partTwo(): Int {
-        // TODO: Part two
-        return 0
+        val discovered = mutableSetOf(INITIAL)
+        val queue = ArrayDeque<Int>()
+        queue.addLast(INITIAL)
+
+        while (queue.isNotEmpty()) {
+            val current = queue.removeFirst()
+            for (button in buttons) {
+                val result = button.apply(current)
+                if (result <= 9999 && discovered.add(result)) {
+                    queue.addLast(result)
+                }
+            }
+        }
+
+        return discovered.sum()
     }
 }
 

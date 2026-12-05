@@ -1,7 +1,6 @@
 package aoc.y2026
 
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 
 class DayFiveTest {
@@ -16,8 +15,7 @@ class DayFiveTest {
     }
 
     @Test
-    @Disabled("Add example input and expected result")
     fun test_p2() {
-        assertEquals(0, DayFive(ex1).partTwo())
+        assertEquals(35332647, DayFive(ex1).partTwo())
     }
 }
