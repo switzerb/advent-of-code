@@ -56,7 +56,30 @@ class DaySixTest {
     }
 
     @Test
+    fun test_offsets() {
+        val layout = DaySix(ex1).layout
+        assertEquals(0 to 0, layout.offset(6))
+        assertEquals(-1 to -1, layout.offset(layout.firstCorner))
+        assertEquals(1 to -1, layout.offset(layout.adjacentCorner))
+
+        val offsets = (1..9).associateWith { layout.offset(it) }
+        assertEquals(9, offsets.values.toSet().size)
+        DaySix(ex1).lightGrid.forEach { (id, neighbors) ->
+            val (x, y) = offsets.getValue(id)
+            neighbors.forEach { neighbor ->
+                val (nx, ny) = offsets.getValue(neighbor)
+                assertEquals(1, kotlin.math.abs(x - nx) + kotlin.math.abs(y - ny))
+            }
+        }
+    }
+
+    @Test
     fun test_p2() {
-        assertEquals(0, DaySix(ex1).partTwo())
+        val givens = mapOf(
+            1 to (11 to 20),
+            2 to (10 to 22),
+            3 to (12 to 20),
+        )
+        assertEquals((12 to 22), DaySix(ex1).partTwo(7, givens))
     }
 }
