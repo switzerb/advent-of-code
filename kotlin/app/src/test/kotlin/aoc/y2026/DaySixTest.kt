@@ -1,8 +1,9 @@
 package aoc.y2026
 
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Disabled
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
+import kotlin.math.*
 
 class DaySixTest {
 
@@ -68,7 +69,7 @@ class DaySixTest {
             val (x, y) = offsets.getValue(id)
             neighbors.forEach { neighbor ->
                 val (nx, ny) = offsets.getValue(neighbor)
-                assertEquals(1, kotlin.math.abs(x - nx) + kotlin.math.abs(y - ny))
+                assertEquals(1, abs(x - nx) + abs(y - ny))
             }
         }
     }
@@ -81,5 +82,24 @@ class DaySixTest {
             3 to (12 to 20),
         )
         assertEquals((12 to 22), DaySix(ex1).partTwo(7, givens))
+    }
+
+    @Test
+    fun test_p2_multiple_orientations_same_target() {
+        assertEquals(10 to 20, DaySix(ex1).partTwo(6, mapOf(6 to (10 to 20))))
+    }
+
+    @Test
+    fun test_p2_ambiguous_target() {
+        assertThrows(IllegalStateException::class.java) {
+            DaySix(ex1).partTwo(7, mapOf(6 to (10 to 20)))
+        }
+    }
+
+    @Test
+    fun test_p2_inconsistent_givens() {
+        assertThrows(IllegalStateException::class.java) {
+            DaySix(ex1).partTwo(7, mapOf(1 to (0 to 0), 3 to (10 to 10)))
+        }
     }
 }

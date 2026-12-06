@@ -4,42 +4,55 @@ import aoc.lib.Resources.fileAsString
 
 // https://adventofcode.com/2026/day/6
 
-data class LightsLayout(
-    val firstCorner: Int,
-    val adjacentCorner: Int,
-    val distances: Map<Int, Int>,
-    val adjacentDistances: Map<Int, Int>,
-    val width: Int,
-    val height: Int
-) {
-    fun offset(id: Int): Pair<Int, Int> {
-        val d1 = distances.getValue(id)
-        val d2 = adjacentDistances.getValue(id)
-        val x = (d1 - d2 + width - 1) / 2
-        val y = d1 - x
-        return (x - (width - 1) / 2) to (y - (height - 1) / 2)
-    }
+    data class LightsLayout(
+        val firstCorner: Int,
+        val adjacentCorner: Int,
+        val distances: Map<Int, Int>,
+        val adjacentDistances: Map<Int, Int>,
+        val width: Int,
+        val height: Int
+    ) {
+        fun offset(id: Int): Pair<Int, Int> {
+            val d1 = distances.getValue(id)
+            val d2 = adjacentDistances.getValue(id)
+            val x = (d1 - d2 + width - 1) / 2
+            val y = d1 - x
+            return (x - (width - 1) / 2) to (y - (height - 1) / 2)
+        }
 
-    companion object {
-        fun from(grid: DaySix): LightsLayout {
-            val corners = grid.findCorners()
-            val firstCorner = corners.first()
-            val distances = grid.findDistances(firstCorner)
-            val otherCorners = (corners - firstCorner)
-                .sortedBy { distances.getValue(it) }
+        companion object {
+            fun from(grid: DaySix): LightsLayout {
+                val corners = grid.findCorners()
+                val firstCorner = corners.first()
+                val distances = grid.findDistances(firstCorner)
+                val otherCorners = (corners - firstCorner)
+                    .sortedBy { distances.getValue(it) }
 
-            val adjacentCorner = otherCorners[0]
-            return LightsLayout(
-                firstCorner = firstCorner,
-                adjacentCorner = adjacentCorner,
-                distances = distances,
-                adjacentDistances = grid.findDistances(adjacentCorner),
-                width = distances.getValue(adjacentCorner) + 1,
-                height = distances.getValue(otherCorners[1]) + 1
-            )
+                val adjacentCorner = otherCorners[0]
+                return LightsLayout(
+                    firstCorner = firstCorner,
+                    adjacentCorner = adjacentCorner,
+                    distances = distances,
+                    adjacentDistances = grid.findDistances(adjacentCorner),
+                    width = distances.getValue(adjacentCorner) + 1,
+                    height = distances.getValue(otherCorners[1]) + 1
+                )
+            }
         }
     }
-}
+
+    // list of lambdas to check any possible orientation for a single coordinate
+    val orientations: List<(Pair<Int, Int>) -> Pair<Int, Int>> = listOf(
+        { (x, y) -> x to y },
+        { (x, y) -> -x to y },
+        { (x, y) -> x to -y },
+        { (x, y) -> -x to -y },
+        { (x, y) -> y to x },
+        { (x, y) -> -y to x },
+        { (x, y) -> y to -x },
+        { (x, y) -> -y to -x }
+    )
+
 
     class DaySix(private val input: String) {
 
@@ -101,11 +114,36 @@ data class LightsLayout(
     }
 
     fun partTwo(target: Int, givens: Map<Int, Pair<Int, Int>>): Pair<Int, Int> {
-        val anchorOffsets = givens.keys.associateWith { layout.offset(it) }
-        val targetOffset = layout.offset(target)
+        val anchorOffsets = givens.keys.associateWith { layout.offset(it) } // the offset from the center, which we have from part one
+        val targetOffset = layout.offset(target) // offset of our target (i.e. 7 or 2026
 
-        // Next: orient these offsets using the givens, then position the target.
-        return (0 to 0)
+        val firstAnchor = givens.keys.first() // 1
+        val (givenX, givenY) = givens.getValue(firstAnchor)
+
+        val positions = orientations.mapNotNull { orient ->
+            val (anchorX, anchorY) = orient(anchorOffsets.getValue(firstAnchor))
+            val centerX = givenX - anchorX
+            val centerY = givenY - anchorY
+
+            val matches = givens.all { (id, position) ->
+                val (x, y) = orient(anchorOffsets.getValue(id))
+                (x + centerX to y + centerY) == position
+            }
+            if (matches) {
+                val (x, y) = orient(targetOffset)
+                (x + centerX) to (y + centerY)
+            } else {
+                null
+            }
+        }.toSet()
+
+        println(positions)
+
+        check(positions.isNotEmpty()) { "No orientation matches the given positions" }
+        check(positions.size == 1) {
+            "Ambiguous position for light $target: $positions"
+        }
+        return positions.single()
     }
 }
 
