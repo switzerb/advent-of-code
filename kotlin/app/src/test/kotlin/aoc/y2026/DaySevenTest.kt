@@ -1,0 +1,32 @@
+package aoc.y2026
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Disabled
+import org.junit.jupiter.api.Test
+
+class DaySevenTest {
+
+    val ex1 = """
+        A is at 10606,13707
+        B is +17,-161 from A
+        C is -91,+60 from D
+        E is at 10379,13888
+        G is +0,-0 from H
+        SHOVEL is between F and C
+        F is at 9960,13817
+        D is between E and B
+    """.trimIndent()
+
+    val solver = DaySeven(ex1)
+
+    @Test
+    fun test_p1() {
+        assertEquals(10185 to 13797, solver.partOne())
+    }
+
+    @Test
+    @Disabled("Add example input and expected answer")
+    fun test_p2() {
+        assertEquals(0, solver.partTwo())
+    }
+}
